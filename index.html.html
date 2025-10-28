@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별똥별 잡기 게임 ⭐</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(to top, #00111a, #002244);
+    font-family: 'Press Start 2P', cursive;
+    color: #fff;
+    text-align: center;
+    height: 100vh;
+    cursor: crosshair;
+  }
+
+  @font-face {
+    font-family: 'Press Start 2P';
+    src: local('Press Start 2P'), url('https://fonts.gstatic.com/s/pressstart2p/v11/8QIHdirahM3j_su5uZI2o7z8BF7e.woff2') format('woff2');
+  }
+
+  h1 {
+    font-size: 16px;
+    margin: 10px;
+  }
+
+  #gameArea {
+    position: relative;
+    width: 100vw;
+    height: 85vh;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: yellow;
+    box-shadow: 0 0 4px 2px #fff;
+    border-radius: 50%;
+    image-rendering: pixelated;
+    cursor: pointer;
+    animation: fall linear;
+  }
+
+  @keyframes fall {
+    from { transform: translateY(0); }
+    to { transform: translateY(100vh); }
+  }
+
+  #score, #timer {
+    font-size: 14px;
+    margin: 5px;
+  }
+
+  #wish {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    color: #ffdf80;
+    text-shadow: 0 0 10px #fff;
+    display: none;
+    animation: fade 1s ease-out;
+  }
+
+  @keyframes fade {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -60%) scale(1.2); }
+  }
+
+  #restartBtn {
+    display: none;
+    background: #ffdf80;
+    border: none;
+    color: #333;
+    padding: 8px 12px;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    box-shadow: 0 0 4px #fff;
+  }
+
+  #restartBtn:hover {
+    background: #ffe8a3;
+  }
+
+</style>
+</head>
+<body>
+  <h1>⭐ 별똥별 잡기 게임 ⭐</h1>
+  <div id="score">점수: 0</div>
+  <div id="timer">남은 시간: 20초</div>
+  <div id="gameArea"></div>
+  <div id="wish">Make a wish!</div>
+  <button id="restartBtn">다시 시작</button>
+
+<script>
+  const gameArea = document.getElementById('gameArea');
+  const scoreDisplay = document.getElementById('score');
+  const timerDisplay = document.getElementById('timer');
+  const wishText = document.getElementById('wish');
+  const restartBtn = document.getElementById('restartBtn');
+
+  let score = 0;
+  let timeLeft = 20;
+  let gameInterval, starInterval;
+
+  function startGame() {
+    score = 0;
+    timeLeft = 20;
+    scoreDisplay.textContent = '점수: ' + score;
+    timerDisplay.textContent = '남은 시간: ' + timeLeft + '초';
+    restartBtn.style.display = 'none';
+    wishText.style.display = 'none';
+    gameArea.innerHTML = '';
+
+    starInterval = setInterval(createStar, 600);
+    gameInterval = setInterval(updateTimer, 1000);
+  }
+
+  function endGame() {
+    clearInterval(gameInterval);
+    clearInterval(starInterval);
+    timerDisplay.textContent = '게임 종료!';
+    restartBtn.style.display = 'inline-block';
+  }
+
+  function updateTimer() {
+    timeLeft--;
+    timerDisplay.textContent = '남은 시간: ' + timeLeft + '초';
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }
+
+  function createStar() {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const startX = Math.random() * (window.innerWidth - 20);
+    const duration = 2 + Math.random() * 2;
+    star.style.left = `${startX}px`;
+    star.style.animationDuration = `${duration}s`;
+
+    star.addEventListener('click', () => {
+      score++;
+      scoreDisplay.textContent = '점수: ' + score;
+      showWish();
+      star.remove();
+    });
+
+    star.addEventListener('animationend', () => {
+      star.remove();
+    });
+
+    gameArea.appendChild(star);
+  }
+
+  function showWish() {
+    wishText.style.display = 'block';
+    wishText.style.animation = 'fade 1s ease-out';
+    setTimeout(() => { wishText.style.display = 'none'; }, 900);
+  }
+
+  restartBtn.addEventListener('click', startGame);
+
+  // 게임 자동 시작
+  startGame();
+</script>
+</body>
+</html>
